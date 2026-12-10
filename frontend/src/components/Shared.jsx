@@ -10,11 +10,23 @@ export const CATEGORIES = ['Design', 'Writing', 'Development', 'Video', 'Transla
 export const STUDIOS = ['PixelPeak Studio', 'Inkwell Collective', 'CodeCraft Labs', 'FrameForge Films', 'Lumen Works', 'Northwind Creative']
 
 export function Navbar() {
-  const {user, logout, cartCount, favs} = useContext(AppContext)
+   const {user, logout, cartCount, favs} = useContext(AppContext)
+  const [open, setOpen] = useState(false)   // the three-bar menu on small screens
+  const {pathname} = useLocation()
+  useEffect(() => { setOpen(false) }, [pathname])
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape') setOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   return (
     <header className="nav">
+      <button type="button" className={`menu-btn ${open ? 'open' : ''}`} onClick={() => setOpen(o => !o)}
+        aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="main-menu">
+        <span /><span /><span />
+      </button>
       <Link to="/" className="brand">GigNest</Link>
-      <nav>
+      <nav id="main-menu" className={open ? 'open' : ''} onClick={() => setOpen(false)}>
         <NavLink to="/gigs">Gigs</NavLink>
         <NavLink to="/saved">Saved{favs.length > 0 && <b className="pill">{favs.length}</b>}</NavLink>
         {user && <NavLink to="/orders">My orders</NavLink>}

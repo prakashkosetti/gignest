@@ -171,3 +171,32 @@ body, .card, .filters, .row, input, select, textarea { transition: background-co
 /* dark theme fixes: dashboard */
 :root[data-theme="dark"] .stat { background: #1b3a40; color: #fff; border: 1px solid var(--line); }
 :root[data-theme="dark"] .todo { background: #2c2413; color: #f0c87a; }
+
+
+/* ---- three-bar menu on small screens ---- */
+.menu-btn { display: none; width: 2.4rem; height: 2.4rem; padding: 0; border: 1px solid #ffffff55; border-radius: 8px; background: transparent; cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: 5px; transition: background-color .15s ease; }
+.menu-btn:hover { background: #ffffff22; }
+.menu-btn span { display: block; width: 1.2rem; height: 2px; background: #fff; border-radius: 2px; transition: transform .25s ease, opacity .2s ease; }
+.menu-btn.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.menu-btn.open span:nth-child(2) { opacity: 0; }
+.menu-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+@media (max-width: 800px) {
+  .nav { gap: .7rem; }
+  .menu-btn { display: flex; }
+  .brand { font-size: 1.3rem; }
+  .nav-end { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+  .nav .btn { padding: .4rem .7rem; font-size: .9rem; }
+  .nav nav { order: 5; flex-basis: 100%; flex-direction: column; gap: 0; max-height: 0; overflow: hidden; visibility: hidden; transition: max-height .3s ease, visibility 0s linear .3s; }
+  .nav nav.open { max-height: 420px; visibility: visible; transition: max-height .3s ease, visibility 0s; }
+  .nav nav a { padding: .75rem .5rem; border-bottom: 1px solid #ffffff1f; border-left: 3px solid transparent; }
+  .nav nav a:hover { background: #ffffff14; border-color: #ffffff1f; border-left-color: var(--accent); }
+  .nav nav a.active { border-color: #ffffff1f; border-left-color: var(--accent); background: #ffffff0d; }
+}
+@media (max-width: 520px) { .who { display: none; } }
+@media (max-width: 480px) {
+  .nav { padding: .7rem .7rem; gap: .5rem; }
+  .nav-end { gap: .4rem; }
+  .brand { font-size: 1.15rem; }
+  .theme-toggle { width: 2.1rem; height: 2.1rem; font-size: 1rem; }
+  .nav .btn { padding: .35rem .55rem; font-size: .85rem; }
+}
