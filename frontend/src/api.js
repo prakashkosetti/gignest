@@ -28,16 +28,40 @@ export const getUser = () => {
 export const saveUser = user => localStorage.setItem(USER_KEY, JSON.stringify(user))
 export const clearUser = () => localStorage.removeItem(USER_KEY)
 
-export const apiFetch = (path, options = {}) => {
-  const token = getAccessToken()
-  const headers = {'Content-Type': 'application/json', ...(options.headers || {})}
-  // No token -> no header at all. Sending "Bearer undefined" would make the server answer 401.
-  if (token !== undefined) {
-    headers.Authorization = `Bearer ${token}`
-  }
-  return fetch(apiUrl(path), {...options, headers})
+// An access token only lives for a day. Swap it for a fresh one using the refresh token.
+let refreshing = null
+const refreshAccess = async () => {
+  const refresh = getRefreshToken()
+  if (!refresh) return false
+  try {
+    const res = await fetch(apiUrl('/api/users/token/refresh/'), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({refresh})})
+    if (!res.ok) return false
+    Cookies.set(ACCESS_TOKEN_KEY, (await res.json()).access, {expires: 30})
+    return true
+  } catch { return false }
 }
 
+export const apiFetch = async (path, options = {}) => {
+  const send = () => {
+    const token = getAccessToken()
+    const headers = {'Content-Type': 'application/json', ...(options.headers || {})}
+    // No token -> no header at all. Sending "Bearer undefined" would make the server answer 401.
+    if (token !== undefined) headers.Authorization = `Bearer ${token}`
+    return fetch(apiUrl(path), {...options, headers})
+  }
+  let res = await send()
+  // A 401 with a token usually means the token ran out. Refresh once and try again.
+  if (res.status === 401 && getAccessToken() !== undefined && !path.startsWith('/api/users/')) {
+    refreshing = refreshing || refreshAccess().finally(() => { refreshing = null })
+    if (await refreshing) res = await send()
+    else {   // the whole login has expired: carry on as a visitor and tell the app
+      clearTokens(); clearUser()
+      window.dispatchEvent(new Event('gignest:session-ended'))
+      res = await send()
+    }
+  }
+  return res
+}
 // Copes with both error shapes: {detail: "..."} and {fieldName: ["..."]}
 export const getErrorMessage = data => {
   const fallback = 'Something went wrong. Please try again.'

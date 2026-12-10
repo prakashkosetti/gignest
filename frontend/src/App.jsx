@@ -1,7 +1,7 @@
 import {createContext, useCallback, useEffect, useState} from 'react'
 import {Route, Routes} from 'react-router'
 import {readList, slim, writeList} from './hooks'
-import {apiFetch, clearTokens, clearUser, getAccessToken, getRefreshToken, getUser, saveTokens, saveUser, toNumber} from './api'
+import {apiFetch, clearTokens, clearUser, getAccessToken, getErrorMessage, getRefreshToken, getUser, saveTokens, saveUser, toNumber} from './api'
 import {BackToTop, Navbar, Protected} from './components/Shared'
 import Home from './pages/Home'
 import {Login, Register} from './pages/Auth'
@@ -40,6 +40,11 @@ export default function App() {
     setToasts(t => [...t.slice(-2), {id, text, kind}])
     setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 3000)
   }
+    useEffect(() => {   // api.js says so when the login has fully expired
+    const ended = () => { setUser(null); setCart([]); toast('Your session expired. Please log in again.', 'bad') }
+    window.addEventListener('gignest:session-ended', ended)
+    return () => window.removeEventListener('gignest:session-ended', ended)
+     }, [])  // eslint-disable-line react-hooks/exhaustive-deps
   const isFav = id => favs.some(g => g.id === id)
   const toggleFav = gig => {
     const next = isFav(gig.id) ? favs.filter(g => g.id !== gig.id) : [slim(gig), ...favs]
@@ -63,11 +68,11 @@ export default function App() {
 
   useEffect(() => { getCart() }, [user, getCart])
 
-  // add, update and remove call the server, then ask for the whole cart again.
   const addToCart = async (gigId, quantity = 1) => {
     const res = await apiFetch('/api/cart/add/', {method: 'POST', body: JSON.stringify({gig: gigId, quantity})})
+    const data = res.ok ? null : await res.json().catch(() => null)
     await getCart()
-    toast(res.ok ? 'Added to your cart 🛒' : 'Could not add to cart', res.ok ? 'ok' : 'bad')
+    toast(res.ok ? 'Added to your cart 🛒' : getErrorMessage(data), res.ok ? 'ok' : 'bad')
     return res.ok
   }
   const updateQuantity = async (rowId, quantity) => {
