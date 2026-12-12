@@ -200,3 +200,13 @@ body, .card, .filters, .row, input, select, textarea { transition: background-co
   .theme-toggle { width: 2.1rem; height: 2.1rem; font-size: 1rem; }
   .nav .btn { padding: .35rem .55rem; font-size: .85rem; }
 }
+
+
+.profile { position: relative; }
+.profile .menu {
+  position: absolute; right: 0; top: calc(100% + 8px); min-width: 190px; z-index: 50;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 24px #00000022; padding: .3rem; display: flex; flex-direction: column;
+}
+.profile .menu a { color: var(--ink); text-decoration: none; padding: .55rem .8rem; border-radius: 8px; }
+.profile .menu a:hover { background: var(--paper); }
