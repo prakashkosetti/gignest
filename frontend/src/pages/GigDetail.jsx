@@ -1,9 +1,9 @@
-import {useContext, useEffect, useState} from 'react'
+import {useContext, useState} from 'react'
 import {Link, useNavigate, useParams} from 'react-router'
 import {AppContext} from '../App'
 import {useApi} from '../hooks'
 import Reviews, {Stars} from '../components/Reviews'
-import {GigCard, Loading, LoginBanner, RecentlyViewed, money} from '../components/Shared'
+import {GigCard, Loading, LoginBanner, money} from '../components/Shared'
 
 function Similar({gig}) {
   const {data} = useApi(`/api/gigs/?category=${gig.category}&page_size=5`)
@@ -14,14 +14,13 @@ function Similar({gig}) {
 
 export default function GigDetail() {
   const {id} = useParams()
-  const {user, addToCart, isFav, toggleFav, trackView, toast} = useContext(AppContext)
+  const {user, addToCart, isFav, toggleFav, toast} = useContext(AppContext)
   const navigate = useNavigate()
   const {loading, ok, status, data: gig} = useApi(`/api/gigs/${id}/?u=${user ? 1 : 0}`)
   const [qty, setQty] = useState(1)
   const [msg, setMsg] = useState('')
   const [stats, setStats] = useState(null)   // live rating after someone reviews
 
-  useEffect(() => { if (ok && gig) trackView(gig) }, [ok, gig?.id])  // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading) return <Loading />
   if (status === 401) return <LoginBanner text="This is a featured gig. Log in to see it." />
@@ -60,7 +59,6 @@ export default function GigDetail() {
       </article>
       <Reviews gigId={gig.id} ownerName={gig.freelancer_name} onStats={setStats} />
       <Similar gig={gig} />
-      <RecentlyViewed exclude={gig.id} />
     </>
   )
 }

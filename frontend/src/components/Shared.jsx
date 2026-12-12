@@ -31,7 +31,7 @@ export function Navbar() {
   const isFreelancer = user?.user_type === 'freelancer'
 
   return (
-    <header className="nav">
+       <header className="nav">
       <button type="button" className={`menu-btn ${open ? 'open' : ''}`} onClick={() => setOpen(o => !o)}
         aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="main-menu">
         <span /><span /><span />

@@ -15,7 +15,7 @@ import {MyGigs, GigForm} from './pages/MyGigs'
 import FreelancerOrders from './pages/FreelancerOrders'
 import Saved from './pages/Saved'
 import NotFound from './pages/NotFound'
-import Recent from './pages/Recent'
+
 
 export const AppContext = createContext(null)
 
@@ -114,7 +114,6 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/gigs" element={<Gigs />} />
           <Route path="/saved" element={<Protected hideFromFreelancers><Saved /></Protected>} />
-          <Route path="/recent" element={<Protected hideFromFreelancers><Recent /></Protected>} />
           <Route path="/gigs/:id" element={<GigDetail />} />
           <Route path="/cart" element={<Protected><Cart /></Protected>} />
           <Route path="/checkout" element={<Protected><Checkout /></Protected>} />

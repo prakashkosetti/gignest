@@ -2,7 +2,7 @@ import {useContext, useState} from 'react'
 import {useNavigate, useSearchParams} from 'react-router'
 import {AppContext} from '../App'
 import {useApi} from '../hooks'
-import {CATEGORIES, GigCard, Loading, LoginBanner, Pager, RecentlyViewed, STUDIOS} from '../components/Shared'
+import {CATEGORIES, GigCard, Loading, LoginBanner, Pager, STUDIOS} from '../components/Shared'
 
 function FeaturedStrip() {
   const {user} = useContext(AppContext)
@@ -39,7 +39,6 @@ export default function Gigs() {
   return (
     <>
       <FeaturedStrip />
-      <RecentlyViewed />
       <div className="layout">
         <aside className="filters">
           <h3>Category</h3>
