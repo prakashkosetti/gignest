@@ -112,7 +112,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/gigs" element={<Gigs />} />
-          <Route path="/saved" element={<Saved />} />
+          <Route path="/saved" element={<Protected hideFromFreelancers><Saved /></Protected>} />
           <Route path="/gigs/:id" element={<GigDetail />} />
           <Route path="/cart" element={<Protected><Cart /></Protected>} />
           <Route path="/checkout" element={<Protected><Checkout /></Protected>} />
@@ -120,8 +120,7 @@ export default function App() {
           <Route path="/orders/:id" element={<Protected hideFromFreelancers><OrderDetail /></Protected>} />
           <Route path="/freelancer" element={<Protected><Dashboard /></Protected>} />
           <Route path="/freelancer/gigs" element={<Protected><MyGigs /></Protected>} />
-          <Route path="/freelancer/gigs/new" element={<Protected><GigForm /></Protected>} />
-          <Route path="/freelancer/gigs/:id/edit" element={<Protected><GigForm /></Protected>} />
+          <Route path="/freelancer/gigs/new" element={<Protected><GigForm /></Protected>} />          <Route path="/freelancer/gigs/:id/edit" element={<Protected><GigForm /></Protected>} />
           <Route path="/freelancer/orders" element={<Protected><FreelancerOrders /></Protected>} />
           <Route path="*" element={<NotFound />} />
         </Routes>

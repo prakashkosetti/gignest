@@ -28,7 +28,7 @@ export function Navbar() {
       <Link to="/" className="brand">GigNest</Link>
       <nav id="main-menu" className={open ? 'open' : ''} onClick={() => setOpen(false)}>
         <NavLink to="/gigs">Gigs</NavLink>
-        <NavLink to="/saved">Saved{favs.length > 0 && <b className="pill">{favs.length}</b>}</NavLink>
+        {user && user.user_type !== 'freelancer' && <NavLink to="/saved">Saved</NavLink>}
          {user && user.user_type !== 'freelancer' && <NavLink to="/orders">My orders</NavLink>}
           {user?.user_type === 'freelancer' && <>
           <NavLink to="/freelancer" end>Dashboard</NavLink>
