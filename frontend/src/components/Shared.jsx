@@ -94,7 +94,7 @@ export function GigCard({gig}) {
     <Link to={`/gigs/${gig.id}`} className="card gig-card">
       <div className="img-wrap">
         <img src={gig.imageUrl} alt={gig.title} loading="lazy" />
-          {user?.user_type !== 'freelancer' && ( ...the heart button... )}
+        <button type="button" className={`heart ${saved ? 'on' : ''}`} onClick={heart} aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save gig'}>{saved ? '♥' : '♡'}</button>
         <button type="button" className="quick-add" onClick={quickAdd}>+ Quick add</button>
       </div>
       <div className="card-body">
@@ -112,7 +112,8 @@ export function GigCard({gig}) {
 }
 
 export function RecentlyViewed({exclude}) {
-  const {recent} = useContext(AppContext)
+  const {recent, user} = useContext(AppContext)
+  if (user?.user_type === 'freelancer') return null
   const list = recent.filter(g => g.id !== exclude).slice(0, 6)
   if (!list.length) return null
   return (
