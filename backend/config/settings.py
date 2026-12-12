@@ -5,10 +5,25 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 # On your laptop none of these are set, so it runs exactly as before.
 # On the host you set them as environment variables (see the deploy steps).
-SECRET_KEY = os.environ.get('SECRET_KEY', 'gignest-dev-key-change-me')
-DEBUG = os.environ.get('DEBUG', 'true').lower() == 'true'
-ALLOWED_HOSTS = [h.strip() for h in os.environ.get('ALLOWED_HOSTS', '*' if DEBUG else '').split(',') if h.strip()]
-if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):   # Render fills this in by itself
+SECRET_KEY = os.environ.get(
+    'SECRET_KEY',
+    'django-insecure-local-development-only'
+)
+
+DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
+
+if not DEBUG and SECRET_KEY.startswith('django-insecure'):
+    raise ValueError("Production SECRET_KEY must be configured!")
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.environ.get(
+        'ALLOWED_HOSTS',
+        'localhost,127.0.0.1' if DEBUG else ''
+    ).split(',')
+    if h.strip()
+]
+
+if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
     ALLOWED_HOSTS.append(os.environ['RENDER_EXTERNAL_HOSTNAME'])
 
 INSTALLED_APPS = [
@@ -24,14 +39,19 @@ INSTALLED_APPS = [
     'corsheaders',
     'users', 'gigs', 'cart', 'orders', 'freelancer',
 ]
+
 MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
 if not DEBUG:   # serves the admin's CSS when there is no dev server
     MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
 TEMPLATES = [{
@@ -56,17 +76,25 @@ TIME_ZONE = 'Asia/Kolkata'
 USE_TZ = True
 
 # The browser treats port 3000 and port 8000 as different places - CORS lets 3000 in.
-CORS_ALLOWED_ORIGINS = ['http://localhost:3000', 'http://127.0.0.1:3000'] + [o.strip().rstrip('/') for o in os.environ.get('CORS_ORIGINS', '').split(',') if o.strip()]
-
+CORS_ALLOWED_ORIGINS = [
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+] + [
+    o.strip().rstrip('/')
+    for o in os.environ.get('CORS_ORIGINS', '').split(',')
+    if o.strip()
+]
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework_simplejwt.authentication.JWTAuthentication'],
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
     'DEFAULT_PAGINATION_CLASS': 'config.pagination.GigNestPagination',
 }
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(days=1),
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=30),
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ROTATE_REFRESH_TOKENS': True,
     'BLACKLIST_AFTER_ROTATION': True,
+    'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
 if not DEBUG:   # safer cookies and https behind the host's proxy

@@ -29,8 +29,8 @@ export function Navbar() {
       <nav id="main-menu" className={open ? 'open' : ''} onClick={() => setOpen(false)}>
         <NavLink to="/gigs">Gigs</NavLink>
         <NavLink to="/saved">Saved{favs.length > 0 && <b className="pill">{favs.length}</b>}</NavLink>
-        {user && <NavLink to="/orders">My orders</NavLink>}
-        {user?.user_type === 'freelancer' && <>
+         {user && user.user_type !== 'freelancer' && <NavLink to="/orders">My orders</NavLink>}
+          {user?.user_type === 'freelancer' && <>
           <NavLink to="/freelancer" end>Dashboard</NavLink>
           <NavLink to="/freelancer/gigs">My gigs</NavLink>
           <NavLink to="/freelancer/orders">Sold items</NavLink>
@@ -50,14 +50,13 @@ export function Navbar() {
     </header>
   )
 }
-
-export function Protected({children}) {
+export function Protected({children, hideFromFreelancers}) {
   const {user} = useContext(AppContext)
   const location = useLocation()
   if (!user) return <Navigate to="/login" state={{from: location.pathname}} replace />
+  if (hideFromFreelancers && user.user_type === 'freelancer') return <Navigate to="/freelancer" replace />
   return children
 }
-
 export const Status = ({value}) => <span className={`status ${value}`}>{value}</span>
 
 export const LoginBanner = ({text}) => (

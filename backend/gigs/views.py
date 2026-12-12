@@ -5,9 +5,9 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import NotAuthenticated
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from config.permissions import IsFreelancer, IsOwner
 from .models import Gig, Review
 from .serializers import GigSerializer, ReviewSerializer
+from config.permissions import IsFreelancer, IsOwner, IsClient
 
 def can_see_featured(user):
     """The one small function that says who sees what. Featured = members only."""
@@ -33,8 +33,8 @@ class GigViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
         if self.action in ('list', 'retrieve'):
             return [AllowAny()]
-            if self.action == 'reviews':   # anyone can read reviews, any logged-in user can write one
-                return [AllowAny()] if self.request.method == 'GET' else [IsAuthenticated()]
+        if self.action == 'reviews':   # same indent level as the first `if`
+            return [AllowAny()] if self.request.method == 'GET' else [IsClient()]
         return [IsFreelancer(), IsOwner()]
 
     # get_queryset (not queryset): it runs on every request, so it can know who is asking.

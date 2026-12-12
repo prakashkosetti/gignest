@@ -46,7 +46,7 @@ export default function Reviews({gigId, ownerName, onStats}) {
   useEffect(() => { load() }, [gigId, user])   // eslint-disable-line react-hooks/exhaustive-deps
 
   const mine = list?.find(r => r.mine)
-  const isOwner = user && user.username === ownerName
+  const isFreelancer = user?.user_type === 'freelancer'
   const startEdit = () => { setRating(mine.rating); setComment(mine.comment); setEditing(true) }
 
   const submit = async e => {
@@ -85,7 +85,7 @@ export default function Reviews({gigId, ownerName, onStats}) {
       )}
 
       {!user ? <p className="review-note"><Link to="/login">Log in</Link> to rate this gig and leave a comment.</p>
-        : isOwner ? <p className="review-note">This is your gig, so you can’t review it.</p>
+        : isFreelancer ? <p className="review-note">Only clients can leave reviews.</p>
         : (!mine || editing) ? (
           <form className="review-form" onSubmit={submit}>
             <h3>{editing ? 'Edit your review' : 'Rate this gig'}</h3>

@@ -14,3 +14,11 @@ class IsOwner(BasePermission):
 
     def has_object_permission(self, request, view, obj):
         return obj.freelancer_id == request.user.id
+
+
+class IsClient(BasePermission):
+    message = 'Only clients can review gigs.'
+
+    def has_permission(self, request, view):
+        u = request.user
+        return bool(u and u.is_authenticated and u.user_type == 'client')
