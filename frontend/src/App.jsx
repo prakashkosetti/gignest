@@ -15,7 +15,7 @@ import {MyGigs, GigForm} from './pages/MyGigs'
 import FreelancerOrders from './pages/FreelancerOrders'
 import Saved from './pages/Saved'
 import NotFound from './pages/NotFound'
-
+import {Inbox, Chat} from './pages/Messages'
 
 export const AppContext = createContext(null)
 
@@ -123,6 +123,8 @@ export default function App() {
           <Route path="/freelancer/gigs" element={<Protected><MyGigs /></Protected>} />
           <Route path="/freelancer/gigs/new" element={<Protected><GigForm /></Protected>} />          <Route path="/freelancer/gigs/:id/edit" element={<Protected><GigForm /></Protected>} />
           <Route path="/freelancer/orders" element={<Protected><FreelancerOrders /></Protected>} />
+          <Route path="/messages" element={<Protected><Inbox /></Protected>} />
+          <Route path="/messages/:id" element={<Protected><Chat /></Protected>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

@@ -1,6 +1,7 @@
 import {useContext, useEffect, useState} from 'react'
 import {Link, NavLink, Navigate, useLocation, useNavigate} from 'react-router'
 import {AppContext} from '../App'
+import {apiFetch} from '../api'
 
 export const money = n => '₹' + Number(n).toLocaleString('en-IN', {maximumFractionDigits: 2})
 export const dateText = iso => new Date(iso).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'})
@@ -21,6 +22,16 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+const [unread, setUnread] = useState(0)
+useEffect(() => {
+  if (!user) { setUnread(0); return }
+  let live = true
+  const check = () => apiFetch('/api/chat/unread/').then(r => r.ok ? r.json() : null).then(d => { if (live && d) setUnread(d.unread) }).catch(() => {})
+  check()
+  const t = setInterval(check, 15000)
+  return () => { live = false; clearInterval(t) }
+}, [user])
+
   const isFreelancer = user?.user_type === 'freelancer'
 
   return (
@@ -32,6 +43,7 @@ export function Navbar() {
       <Link to="/" className="brand">GigNest</Link>
       <nav id="main-menu" className={open ? 'open' : ''} onClick={() => setOpen(false)}>
         <NavLink to="/gigs">Gigs</NavLink>
+        {user && <NavLink to="/messages">Messages{unread > 0 && <span className="chat-badge">{unread}</span>}</NavLink>}
         {user && !isFreelancer && <NavLink to="/saved">Saved</NavLink>}
         {user && !isFreelancer && <NavLink to="/orders">My orders</NavLink>}
         {isFreelancer && <>

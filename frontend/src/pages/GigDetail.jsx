@@ -4,6 +4,7 @@ import {AppContext} from '../App'
 import {useApi} from '../hooks'
 import Reviews, {Stars} from '../components/Reviews'
 import {GigCard, Loading, LoginBanner, money} from '../components/Shared'
+import {apiFetch, getErrorMessage} from '../api'
 
 function Similar({gig}) {
   const {data} = useApi(`/api/gigs/?category=${gig.category}&page_size=5`)
@@ -30,6 +31,13 @@ export default function GigDetail() {
     if (!user) { navigate('/login', {state: {from: `/gigs/${id}`}}); return }
     setMsg((await addToCart(gig.id, qty)) ? 'Added to your cart.' : 'Could not add to cart.')
   }
+const startChat = async () => {
+  if (!user) { navigate('/login', {state: {from: `/gigs/${id}`}}); return }
+  const res = await apiFetch('/api/chat/', {method: 'POST', body: JSON.stringify({gig: gig.id})})
+  const data = await res.json().catch(() => null)
+  if (res.ok) navigate(`/messages/${data.id}`); else setMsg(getErrorMessage(data))
+}
+
   const share = async () => {
     try { await navigator.clipboard.writeText(window.location.href); toast('Link copied 🔗') } catch { toast('Could not copy the link', 'bad') }
   }
@@ -53,6 +61,7 @@ export default function GigDetail() {
             <button className="btn" onClick={add}>ADD TO CART · {money(gig.price * qty)}</button>
             <button type="button" className="btn ghost" onClick={() => toggleFav(gig)} aria-pressed={isFav(gig.id)}>{isFav(gig.id) ? '♥ Saved' : '♡ Save'}</button>
             <button type="button" className="btn ghost" onClick={share}>🔗 Share</button>
+            {user?.user_type !== 'freelancer' && <button type="button" className="btn ghost" onClick={startChat}>💬 Chat with freelancer</button>}
             {msg && <span className="muted">{msg} <Link to="/cart">View cart</Link></span>}
           </div>
         </div>
