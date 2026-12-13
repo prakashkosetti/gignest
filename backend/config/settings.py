@@ -37,7 +37,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt.token_blacklist',
     'django_filters',
     'corsheaders',
-    'users', 'gigs', 'cart', 'orders', 'freelancer',
+    'users', 'gigs', 'cart', 'orders', 'freelancer','chat',
 ]
 
 MIDDLEWARE = [
