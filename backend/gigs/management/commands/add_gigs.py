@@ -1,5 +1,7 @@
 from decimal import Decimal
 from django.core.management.base import BaseCommand
+from django.core.management.color import no_style
+from django.db import connection
 from gigs.models import Gig
 from users.models import User
 
@@ -94,6 +96,14 @@ NEW_GIGS = [
 ]
 
 
+def fix_id_counter():
+    """seed_gigs saves gigs with fixed ids (1-54). PostgreSQL then still hands out id 1 to the next
+    new gig and crashes with 'duplicate key'. This moves the counter past the highest id. SQLite needs nothing."""
+    with connection.cursor() as cursor:
+        for sql in connection.ops.sequence_reset_sql(no_style(), [Gig]):
+            cursor.execute(sql)
+
+
 class Command(BaseCommand):
     help = 'Write real descriptions for every gig and add the new Translation and other gigs. Safe to run twice.'
 
@@ -110,6 +120,7 @@ class Command(BaseCommand):
         owner = (User.objects.filter(username='Priya', user_type='freelancer').first()
                  or User.objects.filter(user_type='freelancer').first())
         created = 0
+        fix_id_counter()
         if owner is None:
             self.stdout.write(self.style.WARNING('No freelancer account found, so no new gigs were added.'))
         else:
